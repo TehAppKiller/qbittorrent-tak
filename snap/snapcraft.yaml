@@ -2,6 +2,7 @@ name: qbittorrent-tak
 title: qbittorrent-tak
 summary: UnOfficial release of qBittorrent
 description: |
+
   **qBittorrent is a free and open-source BitTorrent client** based on the Qt toolkit and libtorrent-rasterbar library.
 
   * The web interface is accessible by default at http://localhost:8080
@@ -96,90 +97,10 @@ parts:
       git clone -b v$src_version --depth=1 --recurse-submodules https://github.com/arvidn/libtorrent.git .
     prime:
       - usr/lib/$CRAFT_ARCH_TRIPLET_BUILD_FOR/libtorrent-rasterbar.so*
-      
-  qt6:
-    after:
-      - libtorrent
-    source: .
-    plugin: cmake
-    cmake-generator: Ninja
-    cmake-parameters:
-      - -DCMAKE_BUILD_TYPE=Release
-      - -DCMAKE_LIBRARY_PATH=$CRAFT_ARCH_TRIPLET_BUILD_FOR
-      - -DCMAKE_INSTALL_PREFIX=/usr
-      #- -DCMAKE_INTERPROCEDURAL_OPTIMIZATION=ON # NOT working with core26
-      - -DINSTALL_LIBDIR=lib/$CRAFT_ARCH_TRIPLET_BUILD_FOR
-      - -DINSTALL_INCLUDEDIR=include/$CRAFT_ARCH_TRIPLET_BUILD_FOR/qt6
-      # general
-      - -DQT_DISABLE_DEPRECATED_UP_TO=0x060500
-      - -DQT_BUILD_SUBMODULES="qtbase;qttools"
-      - -DQT_BUILD_SHARED_LIBS=ON
-      - -DQT_BUILD_TESTS=OFF
-      - -DQT_BUILD_EXAMPLES=OFF
-      - -DQT_BUILD_TESTS_BY_DEFAULT=OFF
-      - -DQT_BUILD_EXAMPLES_BY_DEFAULT=OFF
-      - -DQT_FEATURE_reduce_exports=ON
-      - -DQT_FEATURE_optimize_full=ON
-      # Verbose Logs
-      - --log-level=STATUS
-      # qtbase
-      - -DQT_GENERATE_SBOM=OFF # 6.8.1 enable SBOM by default but bug https://bugreports.qt.io/browse/QTBUG-132188
-      - -DQT_GENERATE_SOURCE_SBOM=OFF # 6.8.1 enable SBOM by default but bug https://bugreports.qt.io/browse/QTBUG-132188
-      - -DQT_FEATURE_network=ON
-      - -DQT_FEATURE_sql=ON
-      - -DQT_FEATURE_xml=ON
-      - -DQT_FEATURE_openssl_linked=ON
-      - -DQT_FEATURE_system_zlib=ON
-      #
-      - -DQT_FEATURE_concurrent=ON # Required in 6.10 https://patchwork.ozlabs.org/project/buildroot/patch/20250520113339.2525537-12-roykollensvendsen@gmail.com/
-      - -DQT_FEATURE_dbus=OFF
-      - -DQT_FEATURE_gui=OFF
-      - -DQT_FEATURE_printsupport=OFF
-      - -DQT_FEATURE_testlib=OFF
-      - -DQT_FEATURE_widgets=OFF
-      #
-      - -DQT_FEATURE_androiddeployqt=OFF
-      - -DQT_FEATURE_harmonydeployqt=OFF
-      - -DQT_FEATURE_qmake=OFF
-      - -DQT_FEATURE_animation=OFF
-      # qttools
-      - -DQT_FEATURE_linguist=ON
-      - -DQT_FEATURE_assistant=OFF
-      - -DQT_FEATURE_qtattributionsscanner=OFF
-      - -DQT_FEATURE_qtplugininfo=OFF
-      # qtdeclarative
-      - -DQT_FEATURE_mimetype=ON
-      - -DQT_FEATURE_mimetype_database=ON
-    build-packages:
-      - curl
-      - git
-      - perl
-      - libssl-dev
-      - zlib1g-dev
-    override-pull: |
-    
-      craftctl default
-
-      # Get Last Source Tag version
-      #src_version=$(git ls-remote --tags --sort='version:refname' https://code.qt.io/qt/qt5.git | grep '\/v[0-9]*\.[0-9]*\.[0-9]*$' | tail -n 1 | sed 's/.*\/v//'); # QT git work 1 time out of 10
-      src_version=$(git ls-remote --tags --sort='version:refname' https://github.com/qt/qt5.git | grep '\/v[0-9]*\.[0-9]*\.[0-9]*$' | tail -n 1 | sed 's/.*\/v//');
-
-      rm -rf $CRAFT_PART_SRC/{,.[!.],..?}*
-      #git clone -b v$src_version --depth=1 https://github.com/qt/qt5.git ./
-      #git clone -b v$src_version --depth=1 https://github.com/qt/qtbase.git ./qtbase
-      #git clone -b v$src_version --depth=1 https://github.com/qt/qttools.git ./qttools
-      git clone -b v$src_version --depth=1 https://github.com/qt/qt5.git .
-      perl init-repository --module-subset=qtbase,qttools --ignore-submodules
-    prime:
-      - usr/lib/$CRAFT_ARCH_TRIPLET_BUILD_FOR/libQt6Core.so*
-      - usr/lib/$CRAFT_ARCH_TRIPLET_BUILD_FOR/libQt6Network.so*
-      - usr/lib/$CRAFT_ARCH_TRIPLET_BUILD_FOR/libQt6Sql.so*
-      - usr/lib/$CRAFT_ARCH_TRIPLET_BUILD_FOR/libQt6Xml.so*
-      - usr/plugins/tls
-
+  
   qbittorrent:
     after:
-      - qt6
+      - libtorrent
     override-pull: |
     
       craftctl default
@@ -223,12 +144,19 @@ parts:
       - -DCMAKE_BUILD_TYPE=Release
       - -DCMAKE_INTERPROCEDURAL_OPTIMIZATION=ON
       - -DGUI=OFF
+      - -DCMAKE_PREFIX_PATH="$SDK_ROOT/usr/lib/$CRAFT_ARCH_TRIPLET_BUILD_FOR/cmake/Qt6${CMAKE_PREFIX_PATH:+;$CMAKE_PREFIX_PATH}" # sdk required for qt6 ; force add "$CRAFT_STAGE;" if other parts not found
     build-packages:
       - curl
       - git
+      #- pkg-config # qBittorrent does not look for .pc for Qt6
       - libboost-dev
       - libssl-dev
       - zlib1g-dev
+    build-snaps:
+      - qt-headless-sdk-tak
+    build-environment:
+      - SDK_ROOT: /snap/qt-headless-sdk-tak/current
+      #- PKG_CONFIG_PATH: # qBittorrent does not look for .pc for Qt6
     prime:
       - usr/bin/qbittorrent-nox
 
@@ -247,3 +175,15 @@ parts:
     source: .
     stage-packages:
       - python3
+
+  qt6-deps: # While no snap runtime
+    plugin: nil
+    source: .
+    stage-snaps:
+      - qt-headless-sdk-tak
+    prime:
+      - usr/lib/$CRAFT_ARCH_TRIPLET_BUILD_FOR/libQt6Core.so*
+      - usr/lib/$CRAFT_ARCH_TRIPLET_BUILD_FOR/libQt6Network.so*
+      - usr/lib/$CRAFT_ARCH_TRIPLET_BUILD_FOR/libQt6Sql.so*
+      - usr/lib/$CRAFT_ARCH_TRIPLET_BUILD_FOR/libQt6Xml.so*
+      - usr/plugins/**
