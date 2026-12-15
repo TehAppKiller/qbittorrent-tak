@@ -2,7 +2,6 @@ name: qbittorrent-tak
 title: qbittorrent-tak
 summary: UnOfficial release of qBittorrent
 description: |
-
   **qBittorrent is a free and open-source BitTorrent client** based on the Qt toolkit and libtorrent-rasterbar library.
 
   * The web interface is accessible by default at http://localhost:8080
@@ -86,7 +85,6 @@ parts:
       - libboost-tools-dev
       - libssl-dev
     override-pull: |
-    
       craftctl default
 
       # Get Last Source Tag version
@@ -102,7 +100,6 @@ parts:
     after:
       - libtorrent
     override-pull: |
-    
       craftctl default
 
       # Get Last Source Tag version and Check Snap (with same Source) version
@@ -144,11 +141,11 @@ parts:
       - -DCMAKE_BUILD_TYPE=Release
       - -DCMAKE_INTERPROCEDURAL_OPTIMIZATION=ON
       - -DGUI=OFF
-      - -DCMAKE_PREFIX_PATH="$SDK_ROOT/usr/lib/$CRAFT_ARCH_TRIPLET_BUILD_FOR/cmake/Qt6${CMAKE_PREFIX_PATH:+;$CMAKE_PREFIX_PATH}" # sdk required for qt6 ; force add "$CRAFT_STAGE;" if other parts not found
+      - -DCMAKE_PREFIX_PATH="$SDK_ROOT/usr/lib/$CRAFT_ARCH_TRIPLET_BUILD_FOR/cmake/Qt6${CMAKE_PREFIX_PATH:+;$CMAKE_PREFIX_PATH}" # sdk required for qt6 ; /!\ Do NOT put in 'cmake-parameters', it does NOT work because of Snapcraft
     build-packages:
       - curl
       - git
-      #- pkg-config # qBittorrent does not look for .pc for Qt6
+      - pkg-config # qBittorrent does not look for .pc for Qt6 but Snapcraft cannot find LibtorrentRasterbar with cmake...
       - libboost-dev
       - libssl-dev
       - zlib1g-dev
@@ -164,7 +161,6 @@ parts:
     plugin: dump
     source: snap/local
     override-prime: |
-    
       craftctl default
       chmod +rx $CRAFT_PRIME/bin/run-qbittorrent.sh
       chmod +rx $CRAFT_PRIME/bin/stop-qbittorrent-fix.sh
@@ -187,3 +183,4 @@ parts:
       - usr/lib/$CRAFT_ARCH_TRIPLET_BUILD_FOR/libQt6Sql.so*
       - usr/lib/$CRAFT_ARCH_TRIPLET_BUILD_FOR/libQt6Xml.so*
       - usr/plugins/**
+      
