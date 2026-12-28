@@ -51,7 +51,7 @@ With default snapd installation:
 In shell mode you can edit the file with Vim:
 ```
 sudo snap run --shell qbittorrent-tak.qbittorrent
-vi $SNAP_USER_DATA/.config/qBittorrent/qBittorrent.conf
+vi $HOME/.config/qBittorrent/qBittorrent.conf
 ```
 One help sheet of Vim commands available [here](https://devhints.io/vim).
 
