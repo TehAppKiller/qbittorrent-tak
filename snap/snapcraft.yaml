@@ -107,7 +107,7 @@ parts:
       # Get Last Source Tag version and Check Snap (with same Source) version
       src_version=$(git ls-remote --tags --sort='version:refname' https://github.com/qbittorrent/qBittorrent.git | grep 'release\-[0-9]*\.[0-9]*\.[0-9]*$' | tail -n 1 | sed 's/.*\/release-//');
       echo "Source last tag: ${src_version}"
-      snap_last_version=$(curl -sL -H "Snap-Device-Series: 16" "https://api.snapcraft.io/v2/snaps/info/qbittorrent-tak?architecture=${CRAFT_ARCH_BUILD_FOR}&fields=version" | sed -nre "s/^.*\"stable\"\,\"track\"\:\"latest\"\}\,\"version\"\:\"([^\"]*)\".*/\1/p");
+      snap_last_version=$(curl -sL -H "Snap-Device-Series: 16" "https://api.snapcraft.io/v2/snaps/info/qbittorrent-tak?architecture=${CRAFT_ARCH_BUILD_FOR}&fields=version" | sed -nre "s/^.*\"candidate\"\,\"track\"\:\"latest\"\}\,\"version\"\:\"([^\"]*)\".*/\1/p");
       echo "Snap last version: ${snap_last_version}"
       snap_build_with_same_version=$(echo $snap_last_version | sed -nre "s/^($src_version.*).*/\1/p");
       # Same version ?
@@ -129,8 +129,14 @@ parts:
 
         new_snap_version="${src_version}-v${new_snap_build}";
       fi
+      
+      # Suffix
+      case "$CRAFT_ARCH_BUILD_FOR" in
+        riscv64) suffix="core24-no-RVA23" ;;
+        *) suffix="core24" ;;
+      esac
 
-      craftctl set version=$new_snap_version
+      craftctl set version="$new_snap_version~${suffix}";
 
       # Pull
       rm -rf $CRAFT_PART_SRC/{,.[!.],..?}*
