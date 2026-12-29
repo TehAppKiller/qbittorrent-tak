@@ -32,7 +32,7 @@ license: MIT
 icon: icon.svg
 grade: stable
 confinement: strict
-base: core26
+base: core24
 adopt-info: qbittorrent
 platforms:
   amd64:
@@ -152,7 +152,7 @@ parts:
       - libssl-dev
       - zlib1g-dev
     build-snaps:
-      - qt-headless-sdk-tak
+      - qt-headless-sdk-tak/latest/candidate # change when dedicated core24 track ; candidate channel reserved for core24 for now
     build-environment:
       - QT_SDK_ROOT: "/snap/qt-headless-sdk-tak/current"
       #- PKG_CONFIG_PATH: # qBittorrent does not look for .pc for Qt6 ; privilegiate CMAKE, call `. "$QT_SDK_ROOT/bin/qt-sdk-init"` (or fill with `$QT_SDK_ROOT/usr/lib/$CRAFT_ARCH_TRIPLET_BUILD_FOR/pkgconfig`)
@@ -179,7 +179,7 @@ parts:
     plugin: nil
     source: .
     stage-snaps:
-      - qt-headless-sdk-tak
+      - qt-headless-sdk-tak/latest/candidate # change when dedicated core24 track ; candidate channel reserved for core24 for now
     prime:
       - usr/lib/$CRAFT_ARCH_TRIPLET_BUILD_FOR/libQt6Core.so*
       - usr/lib/$CRAFT_ARCH_TRIPLET_BUILD_FOR/libQt6Network.so*
