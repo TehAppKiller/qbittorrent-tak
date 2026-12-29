@@ -1,7 +1,7 @@
 name: qbittorrent-tak
 title: qbittorrent-tak
 summary: UnOfficial release of qBittorrent
-description: |
+description: | #!text
   **qBittorrent is a free and open-source BitTorrent client** based on the Qt toolkit and libtorrent-rasterbar library.
 
   * The web interface is accessible by default at http://localhost:8080
@@ -84,7 +84,8 @@ parts:
       - libboost-system-dev
       - libboost-tools-dev
       - libssl-dev
-    override-pull: |
+    override-pull: | #!bash
+     
       craftctl default
 
       # Get Last Source Tag version
@@ -99,7 +100,8 @@ parts:
   qbittorrent:
     after:
       - libtorrent
-    override-pull: |
+    override-pull: | #!bash
+     
       craftctl default
 
       # Get Last Source Tag version and Check Snap (with same Source) version
@@ -152,7 +154,7 @@ parts:
     build-snaps:
       - qt-headless-sdk-tak
     build-environment:
-      - QT_SDK_ROOT: /snap/qt-headless-sdk-tak/current
+      - QT_SDK_ROOT: "/snap/qt-headless-sdk-tak/current"
       #- PKG_CONFIG_PATH: # qBittorrent does not look for .pc for Qt6 ; privilegiate CMAKE, call `. "$QT_SDK_ROOT/bin/qt-sdk-init"` (or fill with `$QT_SDK_ROOT/usr/lib/$CRAFT_ARCH_TRIPLET_BUILD_FOR/pkgconfig`)
     prime:
       - usr/bin/qbittorrent-nox
@@ -160,7 +162,8 @@ parts:
   local:
     plugin: dump
     source: snap/local
-    override-prime: |
+    override-prime: | #!bash
+     
       craftctl default
       chmod +rx $CRAFT_PRIME/bin/run-qbittorrent.sh
       chmod +rx $CRAFT_PRIME/bin/stop-qbittorrent-fix.sh
