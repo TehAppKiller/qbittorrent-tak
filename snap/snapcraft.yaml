@@ -141,19 +141,19 @@ parts:
       - -DCMAKE_BUILD_TYPE=Release
       - -DCMAKE_INTERPROCEDURAL_OPTIMIZATION=ON
       - -DGUI=OFF
-      - -DCMAKE_PREFIX_PATH="$SDK_ROOT/usr/lib/$CRAFT_ARCH_TRIPLET_BUILD_FOR/cmake/Qt6${CMAKE_PREFIX_PATH:+;$CMAKE_PREFIX_PATH}" # sdk required for qt6 ; /!\ Do NOT put in 'cmake-parameters', it does NOT work because of Snapcraft
+      - -DCMAKE_PREFIX_PATH="$CRAFT_STAGE/usr;$QT_SDK_ROOT/usr${CMAKE_PREFIX_PATH:+;$CMAKE_PREFIX_PATH}" # `$CRAFT_STAGE/usr` required for Libtorrent as Snapcraft (9.3) does not look into it ; `$SDK_ROOT/usr` required for QT as Snapcraft (9.3) does not look in build-snaps/usr and override CMAKE_PREFIX_PATH env ; https://github.com/canonical/snapcraft/issues/6664
     build-packages:
       - curl
       - git
-      - pkg-config # qBittorrent does not look for .pc for Qt6 but Snapcraft cannot find LibtorrentRasterbar with cmake...
+      #- pkg-config # qBittorrent does not look for .pc for Qt6 ; privilegiate CMAKE, uncomment if no solution with CMAKE
       - libboost-dev
       - libssl-dev
       - zlib1g-dev
     build-snaps:
       - qt-headless-sdk-tak
     build-environment:
-      - SDK_ROOT: /snap/qt-headless-sdk-tak/current
-      #- PKG_CONFIG_PATH: # qBittorrent does not look for .pc for Qt6
+      - QT_SDK_ROOT: /snap/qt-headless-sdk-tak/current
+      #- PKG_CONFIG_PATH: # qBittorrent does not look for .pc for Qt6 ; privilegiate CMAKE, call `. "$QT_SDK_ROOT/bin/qt-sdk-init"` (or fill with `$QT_SDK_ROOT/usr/lib/$CRAFT_ARCH_TRIPLET_BUILD_FOR/pkgconfig`)
     prime:
       - usr/bin/qbittorrent-nox
 
